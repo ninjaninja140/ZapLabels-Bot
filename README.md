@@ -14,7 +14,6 @@ ZapLabels is a Telegram bot project. Label editing, tracking-data changes, label
 - Python 3.11 or newer
 - A Telegram bot token from [BotFather](https://core.telegram.org/bots#botfather)
 - PostgreSQL database
-- PayPal API credentials
 
 For local Linux installations, the application may also need Tesseract OCR, libdmtx, ZBar, and related OpenCV libraries. The included `Dockerfile` installs these dependencies automatically.
 
@@ -56,11 +55,6 @@ For local Linux installations, the application may also need Tesseract OCR, libd
 	```env
 	BOT_TOKEN=your_telegram_bot_token
 	ADMIN_ID=your_telegram_user_id
-
-	PAYPAL_EMAIL=your_paypal_email
-	PAYPAL_CLIENT_ID=your_paypal_client_id
-	PAYPAL_SECRET=your_paypal_secret
-	PAYPAL_MODE=sandbox
 
 	DATABASE_URL=postgresql://username:password@localhost:5432/zaplabels
 	```
@@ -114,9 +108,8 @@ requirements.txt       Python dependencies
 
 ## Security
 
-- Never commit `.env` files, API credentials, bot tokens, or payment secrets.
+- Never commit `.env` files, API credentials, or bot tokens.
 - Add `.env` to `.gitignore` before uploading the repository.
-- Use `PAYPAL_MODE=sandbox` while testing.
 - If any credentials were previously committed, revoke and regenerate them before publishing the repository.
 
 ## Testing

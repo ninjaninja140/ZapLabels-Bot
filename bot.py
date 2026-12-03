@@ -1,7 +1,6 @@
 import asyncio
 import logging
 import os
-from datetime import datetime
 from aiogram import Bot, Dispatcher, types
 from aiogram.filters import Command
 from aiogram.fsm.context import FSMContext
@@ -9,7 +8,6 @@ from aiogram.fsm.storage.memory import MemoryStorage
 from aiogram.types import FSInputFile
 from config import Config
 from database import db
-from paypal_client import create_payment
 from address_processor import AddressProcessor
 from datamatrix_processor import DataMatrixProcessor
 from dpd_processor import DPDProcessor
@@ -303,40 +301,6 @@ async def handle_file(message: types.Message, state: FSMContext):
         await db.save_order(order)
     except Exception:
         pass
-    
-    # ===== CREATE PAYPAL PAYMENT =====
-    amount = float(order['price'])
-    payment, approval_url = create_payment(amount, "GBP", f"{order['service']} for {order['carrier']}")
-    
-    if payment and approval_url:
-        await state.update_data(payment_id=payment.id)
-        payment_text = f"💳 *Payment Required*\n\n• Service: {order['service']}\n• Carrier: {order['carrier']}\n• Amount: £{order['price']}"
-        keyboard = types.InlineKeyboardMarkup(inline_keyboard=[
-            [types.InlineKeyboardButton(text="💳 Pay with PayPal", url=approval_url)],
-            [types.InlineKeyboardButton(text="✅ I've Paid", callback_data=f"paid_{order['carrier']}_{order['service']}")]
-        ])
-        await message.answer(payment_text, reply_markup=keyboard, parse_mode="Markdown")
-    else:
-        await message.answer("❌ Payment creation failed.")
-
-# ============ PAYMENT CONFIRMATION ============
-@dp.callback_query(lambda c: c.data.startswith("paid_"))
-async def payment_confirmed(callback: types.CallbackQuery, state: FSMContext):
-    order_data = await state.get_data()
-    order = order_data.get('order')
-    
-    if order:
-        timestamp = datetime.now().strftime('%Y%m%d%H%M%S')
-        order_id = f"ZAP-{timestamp}-{order['user_id']}"
-        try:
-            await db.update_order_status(order_id, 'completed')
-        except Exception:
-            pass
-    
-    await callback.message.edit_text(
-        f"✅ *Payment Confirmed!*\n\n⏳ Processing your {order['service']} for {order['carrier']}...\n📁 File saved in downloads folder.",
-        parse_mode="Markdown"
-    )
 
 # ============ ADMIN PANEL ============
 @dp.message(Command("admin"))
